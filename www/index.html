@@ -1,5 +1,94 @@
 <!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>VoucherApp</title></head>
-<body><h3>VoucherApp</h3></body>
+<html lang="my">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VoucherApp</title>
+  <style>
+    body { font-family: sans-serif; margin: 14px; background: #f4f5f7; color: #111; }
+    .card { background: #fff; padding: 14px; border-radius: 10px; max-width: 520px; margin: auto; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    .row { display: flex; gap: 8px; margin-bottom: 8px; }
+    input { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; box-sizing: border-box; }
+    button { padding: 10px 12px; border: 0; border-radius: 6px; font-size: 15px; cursor: pointer; }
+    .btn-add { background: #16a34a; color: #fff; width: 100%; margin-top: 4px; }
+    .btn-print { background: #2563eb; color: #fff; flex: 1; }
+    .btn-clear { background: #dc2626; color: #fff; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { border-bottom: 1px solid #e5e7eb; padding: 7px 4px; text-align: left; }
+    .total { text-align: right; font-size: 18px; font-weight: bold; margin-top: 10px; }
+    .actions { display: flex; gap: 8px; margin-top: 12px; }
+    @media print { .no-print { display: none; } body { background: #fff; } .card { box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>ဘောက်ချာ (VoucherApp)</h2>
+    <div class="row no-print">
+      <input id="vNo" placeholder="ဘောက်ချာအမှတ် (ဥပမာ V-001)">
+      <input id="vDate" type="date">
+    </div>
+    <div class="row no-print">
+      <input id="itemName" placeholder="ပစ္စည်းအမည်">
+      <input id="qty" type="number" step="any" placeholder="အရေအတွက်/ပိဿာ">
+      <input id="price" type="number" step="any" placeholder="ဈေးနှုန်း">
+    </div>
+    <button class="btn-add no-print" onclick="addItem()">+ ထည့်မယ်</button>
+
+    <table>
+      <thead>
+        <tr><th>ပစ္စည်း</th><th>ပမာဏ</th><th>ဈေး</th><th>သင့်ငွေ</th><th class="no-print"></th></tr>
+      </thead>
+      <tbody id="list"></tbody>
+    </table>
+
+    <div class="total">စုစုပေါင်း: <span id="grandTotal">0</span></div>
+
+    <div class="actions no-print">
+      <button class="btn-print" onclick="window.print()">Print / PDF</button>
+      <button class="btn-clear" onclick="clearAll()">ရှင်းမယ်</button>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'voucher_items_v1';
+    document.getElementById('vDate').valueAsDate = new Date();
+    let items = JSON.parse(localStorage.getItem(KEY) || '[]');
+
+    function render() {
+      const tbody = document.getElementById('list');
+      tbody.innerHTML = '';
+      let sum = 0;
+      items.forEach((it, i) => {
+        const sub = it.qty * it.price;
+        sum += sub;
+        tbody.innerHTML += `<tr>
+          <td>${it.name}</td>
+          <td>${it.qty}</td>
+          <td>${it.price.toLocaleString()}</td>
+          <td>${sub.toLocaleString()}</td>
+          <td class="no-print"><button onclick="delItem(${i})">✕</button></td>
+        </tr>`;
+      });
+      document.getElementById('grandTotal').textContent = sum.toLocaleString();
+      localStorage.setItem(KEY, JSON.stringify(items));
+    }
+
+    function addItem() {
+      const name = document.getElementById('itemName').value.trim();
+      const qty = parseFloat(document.getElementById('qty').value);
+      const price = parseFloat(document.getElementById('price').value);
+      if (!name || isNaN(qty) || isNaN(price)) return;
+      items.push({ name, qty, price });
+      document.getElementById('itemName').value = '';
+      document.getElementById('qty').value = '';
+      document.getElementById('price').value = '';
+      render();
+    }
+
+    function delItem(i) { items.splice(i, 1); render(); }
+    function clearAll() { if (confirm('အကုန်ရှင်းမှာလား?')) { items = []; render(); } }
+    render();
+  </script>
+</body>
 </html>
