@@ -1,0 +1,31 @@
+
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - run: |
+          npm install -g cordova
+          cordova create VoucherApp com.example.voucherapp VoucherApp
+          cp www/index.html VoucherApp/www/index.html
+          cd VoucherApp
+          cordova platform add android
+          cordova build android --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoucherApp-debug-apk
+          path: VoucherApp/platforms/android/app/build/outputs/apk/debug/app-debug.apk
